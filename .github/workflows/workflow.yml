@@ -5,13 +5,17 @@ on:
     branches:
       - main
       - 'feature/**'
+  pull_request:
+
+permissions:
+  contents: read
 
 env:
   version: '1.3.${{ github.run_number }}'
   dotnetVersion: '8'
-  repoUrl: ${{ github.server_url }}/${{ github.repository }}
   vsixPath: src/VSClock/bin/Release/net472/VSClock.vsix
   vsixManifestPath: ${{ github.workspace }}/src/VSClock/source.extension.vsixmanifest
+  artifactName: VSClock
 
 jobs:
   build:
@@ -55,12 +59,13 @@ jobs:
     runs-on: windows-latest
     environment: Release
     permissions:
-        contents: write
+      contents: write   # tag + GitHub release
+      id-token: write   # OIDC trusted publishing to the Marketplace
     steps:
       - name: Download artifact
         uses: actions/download-artifact@v8
         with:
-          name: VSClock
+          name: ${{ env.artifactName }}
 
       - name: Tag release
         id: tag_release
